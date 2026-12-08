@@ -1,0 +1,27 @@
+class Solution:
+    def maxProbability(self, n: int, edges: list[list[int]], succProb: list[float], start_node: int, end_node: int) -> float:
+        graph = [[] for _ in range(n)]
+        for (a, b), p in zip(edges, succProb):
+            graph[a].append((b, p))
+            graph[b].append((a, p))
+
+        best = [0.0] * n
+        best[start_node] = 1.0
+        heap = [(-1.0, start_node)]
+
+        while heap:
+            prob, node = heapq.heappop(heap)
+            prob = -prob
+
+            if node == end_node:
+                return prob
+            if prob < best[node]:
+                continue
+
+            for nei, p in graph[node]:
+                new_prob = prob * p
+                if new_prob > best[nei]:
+                    best[nei] = new_prob
+                    heapq.heappush(heap, (-new_prob, nei))
+
+        return 0.0
